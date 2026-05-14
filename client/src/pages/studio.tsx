@@ -1,32 +1,31 @@
 import { useState, useRef, useCallback } from "react";
 import { Link } from "wouter";
-import multiverseLogo from "@/assets/multiverse-logo.svg";
 import multiverseLarge from "@assets/Multiverse-large_1774570381313.png";
 import multiverseWhite from "@assets/Multiverse-white_1774570490879.png";
-import ShaderCanvas from "@/components/butterfly/ShaderCanvas";
-import ShaderControls from "@/components/butterfly/ShaderControls";
-import { type ShaderParams, type Stage, type Wing, getPreset } from "@/components/butterfly/shaders";
+import ShaderCanvas from "@/components/shader-lab/ShaderCanvas";
+import ShaderControls from "@/components/shader-lab/ShaderControls";
+import { type ShaderParams, type Expression, type Colorway, getPreset } from "@/components/shader-lab/shaders";
 
 type ViewMode = "fullscreen" | "framed";
 
-export default function ButterflyPage() {
-  const [stage, setStage] = useState<Stage>("subtle");
-  const [wing, setWing] = useState<Wing>("default");
-  const [params, setParams] = useState<ShaderParams>(getPreset("default", "subtle"));
+export default function StudioPage() {
+  const [expression, setExpression] = useState<Expression>("muted");
+  const [colorway, setColorway] = useState<Colorway>("default");
+  const [params, setParams] = useState<ShaderParams>(getPreset("default", "muted"));
   const [controlsCollapsed, setControlsCollapsed] = useState(() => window.innerWidth < 640);
   const [shaderError, setShaderError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("fullscreen");
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const handleStageChange = useCallback((newStage: Stage) => {
-    setStage(newStage);
-    setParams(getPreset(wing, newStage));
-  }, [wing]);
+  const handleExpressionChange = useCallback((newExpression: Expression) => {
+    setExpression(newExpression);
+    setParams(getPreset(colorway, newExpression));
+  }, [colorway]);
 
-  const handleWingChange = useCallback((newWing: Wing) => {
-    setWing(newWing);
-    setParams(getPreset(newWing, stage));
-  }, [stage]);
+  const handleColorwayChange = useCallback((newColorway: Colorway) => {
+    setColorway(newColorway);
+    setParams(getPreset(newColorway, expression));
+  }, [expression]);
 
   const handleSetCollapsed = useCallback((collapsed: boolean) => {
     setControlsCollapsed(collapsed);
@@ -36,17 +35,17 @@ export default function ButterflyPage() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement("a");
-    link.download = `butterfly-${wing}-${stage}-${Date.now()}.png`;
+    link.download = `adaptation-${colorway}-${expression}-${Date.now()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-  }, [wing, stage]);
+  }, [colorway, expression]);
 
   const isFramed = viewMode === "framed";
 
   return (
     <div
       className={`fixed inset-0 overflow-hidden transition-colors duration-500 ${isFramed ? "bg-[#F0EDE8]" : "bg-black"}`}
-      data-testid="butterfly-page"
+      data-testid="studio-page"
     >
       <header
         className="absolute top-0 left-0 right-0 flex items-center justify-between z-10"
@@ -60,7 +59,7 @@ export default function ButterflyPage() {
           />
         </Link>
         <span className={`text-xs font-medium tracking-wider uppercase transition-colors duration-500 ${isFramed ? "text-black/40" : "text-white/40"}`}>
-          Butterfly
+          Adaptation
         </span>
       </header>
 
@@ -123,10 +122,10 @@ export default function ButterflyPage() {
       >
         <ShaderControls
           params={params}
-          stage={stage}
-          wing={wing}
-          onStageChange={handleStageChange}
-          onWingChange={handleWingChange}
+          expression={expression}
+          colorway={colorway}
+          onExpressionChange={handleExpressionChange}
+          onColorwayChange={handleColorwayChange}
           onParamsChange={setParams}
           onDownloadPng={handleDownloadPng}
           isCollapsed={controlsCollapsed}

@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
 import { Button, CopyToClipboard, ChevronDownIcon, ChevronUpIcon, DownloadIcon } from "@multiverse-io/stardust-react";
-import { type ShaderParams, type Stage, type Wing, getPreset, getShaderCode } from "./shaders";
-import wingEmerald from "@/assets/wing-emerald.png";
-import wingPlumage from "@/assets/wing-plumage.png";
-import wingCopper from "@/assets/wing-copper.png";
-import wingMonarch from "@/assets/wing-monarch.png";
+import { type ShaderParams, type Expression, type Colorway, getPreset, getShaderCode } from "./shaders";
+import colorwayEmerald from "@/assets/colorway-emerald.png";
+import colorwayPlumage from "@/assets/colorway-plumage.png";
+import colorwayCopper from "@/assets/colorway-copper.png";
+import colorwaySignal from "@/assets/colorway-signal.png";
 
 type ViewMode = "fullscreen" | "framed";
 
 interface ShaderControlsProps {
   params: ShaderParams;
-  stage: Stage;
-  wing: Wing;
-  onStageChange: (stage: Stage) => void;
-  onWingChange: (wing: Wing) => void;
+  expression: Expression;
+  colorway: Colorway;
+  onExpressionChange: (expression: Expression) => void;
+  onColorwayChange: (colorway: Colorway) => void;
   onParamsChange: (params: ShaderParams) => void;
   onDownloadPng: () => void;
   isCollapsed: boolean;
@@ -86,28 +86,28 @@ function ColorPicker({ label, value, onChange }: {
   );
 }
 
-const STAGE_LABELS: Record<Stage, { label: string; description: string }> = {
-  subtle: { label: "Subtle", description: "Soft textures, gentle tones" },
-  activated: { label: "Activated", description: "Saturated shades, moderate depth" },
-  expressive: { label: "Expressive", description: "Vivid gradients, bold contrast" },
+const EXPRESSION_LABELS: Record<Expression, { label: string; description: string }> = {
+  muted: { label: "Muted", description: "Subdued surfaces for everyday use" },
+  balanced: { label: "Balanced", description: "Saturated motion with moderate depth" },
+  bold: { label: "Bold", description: "High-energy gradients and strong contrast for CTAs" },
 };
 
-const WING_OPTIONS: { id: Wing; label: string; image: string | null }[] = [
+const COLORWAY_OPTIONS: { id: Colorway; label: string; image: string | null }[] = [
   { id: "default", label: "Default", image: null },
-  { id: "emerald", label: "Emerald Wing", image: wingEmerald },
-  { id: "plumage", label: "Plumage", image: wingPlumage },
-  { id: "copper", label: "Copper Veil", image: wingCopper },
-  { id: "monarch", label: "Monarch", image: wingMonarch },
+  { id: "emerald", label: "Emerald", image: colorwayEmerald },
+  { id: "plumage", label: "Plumage", image: colorwayPlumage },
+  { id: "copper", label: "Copper", image: colorwayCopper },
+  { id: "signal", label: "Signal", image: colorwaySignal },
 ];
 
 const SM_BREAKPOINT = 640;
 
 export default function ShaderControls({
   params,
-  stage,
-  wing,
-  onStageChange,
-  onWingChange,
+  expression,
+  colorway,
+  onExpressionChange,
+  onColorwayChange,
   onParamsChange,
   onDownloadPng,
   isCollapsed,
@@ -134,7 +134,7 @@ export default function ShaderControls({
     onParamsChange({ ...params, [key]: value });
   };
 
-  const wingThumbnails = WING_OPTIONS.filter(w => w.image !== null) as { id: Wing; label: string; image: string }[];
+  const colorwayThumbnails = COLORWAY_OPTIONS.filter(w => w.image !== null) as { id: Colorway; label: string; image: string }[];
 
   return (
     <div
@@ -165,29 +165,29 @@ export default function ShaderControls({
         <div className="flex flex-col overflow-y-auto" style={{ padding: "0 16px 16px", gap: "16px", maxHeight: "70vh" }}>
           <div className="flex flex-col" style={{ gap: "8px" }}>
             <div className="flex items-center justify-between">
-              <label className="text-xs text-white/70 font-medium">Wing Inspiration</label>
-              {wing !== "default" && (
+              <label className="text-xs text-white/70 font-medium">Colorway</label>
+              {colorway !== "default" && (
                 <button
-                  onClick={() => onWingChange("default")}
+                  onClick={() => onColorwayChange("default")}
                   className="text-[10px] text-white/50 hover:text-white/80 transition-colors cursor-pointer bg-white/10 hover:bg-white/20 rounded px-2 py-0.5"
-                  data-testid="wing-default"
+                  data-testid="colorway-default"
                 >
                   Reset to Default
                 </button>
               )}
             </div>
             <div className="grid grid-cols-2" style={{ gap: "6px" }}>
-              {wingThumbnails.map(({ id, label, image }) => (
+              {colorwayThumbnails.map(({ id, label, image }) => (
                 <button
                   key={id}
-                  onClick={() => onWingChange(id)}
+                  onClick={() => onColorwayChange(id)}
                   className={`relative overflow-hidden rounded-md border cursor-pointer transition-all duration-200 ${
-                    wing === id
+                    colorway === id
                       ? "border-white ring-1 ring-white/50"
                       : "border-white/10 hover:border-white/30"
                   }`}
                   style={{ height: "64px" }}
-                  data-testid={`wing-${id}`}
+                  data-testid={`colorway-${id}`}
                 >
                   <img
                     src={image}
@@ -206,25 +206,25 @@ export default function ShaderControls({
           <div className="border-t border-white/10" />
 
           <div className="flex flex-col" style={{ gap: "8px" }}>
-            <label className="text-xs text-white/70 font-medium">Stage</label>
+            <label className="text-xs text-white/70 font-medium">Expression</label>
             <div className="flex" style={{ gap: "6px" }}>
-              {(["subtle", "activated", "expressive"] as Stage[]).map((s) => (
+              {(["muted", "balanced", "bold"] as Expression[]).map((s) => (
                 <button
                   key={s}
-                  onClick={() => onStageChange(s)}
+                  onClick={() => onExpressionChange(s)}
                   className={`flex-1 rounded-md text-xs font-medium transition-all duration-200 border cursor-pointer ${
-                    stage === s
+                    expression === s
                       ? "bg-white text-black border-white"
                       : "bg-white/5 text-white/70 border-white/10 hover:bg-white/10 hover:border-white/20"
                   }`}
                   style={{ padding: "6px 8px" }}
-                  data-testid={`stage-${s}`}
+                  data-testid={`expression-${s}`}
                 >
-                  {STAGE_LABELS[s].label}
+                  {EXPRESSION_LABELS[s].label}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-white/40">{STAGE_LABELS[stage].description}</p>
+            <p className="text-xs text-white/40">{EXPRESSION_LABELS[expression].description}</p>
           </div>
 
           <div className="border-t border-white/10" />
@@ -389,7 +389,7 @@ export default function ShaderControls({
             <Button
               variant="outline"
               size="small"
-              onClick={() => onParamsChange({ ...getPreset(wing, stage) })}
+              onClick={() => onParamsChange({ ...getPreset(colorway, expression) })}
               className="w-full text-xs"
             >
               Reset to Preset

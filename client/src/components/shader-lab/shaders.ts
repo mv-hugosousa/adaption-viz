@@ -14,8 +14,8 @@ export interface ShaderParams {
   colors: [number, number, number][];
 }
 
-export type Stage = "subtle" | "activated" | "expressive";
-export type Wing = "default" | "emerald" | "plumage" | "copper" | "monarch";
+export type Expression = "muted" | "balanced" | "bold";
+export type Colorway = "default" | "emerald" | "plumage" | "copper" | "signal";
 
 function hexToRgb(hex: string): [number, number, number] {
   const sanitized = hex.replace(/^#/, "");
@@ -28,27 +28,27 @@ function hexToRgb(hex: string): [number, number, number] {
   return [r, g, b];
 }
 
-interface WingPalette {
-  subtle: [number, number, number][];
-  activated: [number, number, number][];
-  expressive: [number, number, number][];
+interface ColorwayPalette {
+  muted: [number, number, number][];
+  balanced: [number, number, number][];
+  bold: [number, number, number][];
 }
 
-const WING_PALETTES: Record<Wing, WingPalette> = {
+const COLORWAY_PALETTES: Record<Colorway, ColorwayPalette> = {
   default: {
-    subtle: [
+    muted: [
       hexToRgb("#E8E8D0"),
       hexToRgb("#C8D4A0"),
       hexToRgb("#F0EDE0"),
       hexToRgb("#A0A860"),
     ],
-    activated: [
+    balanced: [
       hexToRgb("#C5D030"),
       hexToRgb("#A8B828"),
       hexToRgb("#D8E048"),
       hexToRgb("#8B8C2A"),
     ],
-    expressive: [
+    bold: [
       hexToRgb("#F0A020"),
       hexToRgb("#C85090"),
       hexToRgb("#60B8D8"),
@@ -56,19 +56,19 @@ const WING_PALETTES: Record<Wing, WingPalette> = {
     ],
   },
   emerald: {
-    subtle: [
+    muted: [
       hexToRgb("#D4E8B0"),
       hexToRgb("#A8C878"),
       hexToRgb("#E8E4C8"),
       hexToRgb("#C8D898"),
     ],
-    activated: [
+    balanced: [
       hexToRgb("#8BC34A"),
       hexToRgb("#3A4A10"),
       hexToRgb("#C9A830"),
       hexToRgb("#A4D440"),
     ],
-    expressive: [
+    bold: [
       hexToRgb("#6AAF20"),
       hexToRgb("#1A1A0A"),
       hexToRgb("#E0B818"),
@@ -76,19 +76,19 @@ const WING_PALETTES: Record<Wing, WingPalette> = {
     ],
   },
   plumage: {
-    subtle: [
+    muted: [
       hexToRgb("#C0D0E0"),
       hexToRgb("#8A7068"),
       hexToRgb("#D8C8B8"),
       hexToRgb("#A0B8C8"),
     ],
-    activated: [
+    balanced: [
       hexToRgb("#8BB4D0"),
       hexToRgb("#3A2520"),
       hexToRgb("#C48030"),
       hexToRgb("#5A88A8"),
     ],
-    expressive: [
+    bold: [
       hexToRgb("#70A8D8"),
       hexToRgb("#281810"),
       hexToRgb("#E09028"),
@@ -96,39 +96,39 @@ const WING_PALETTES: Record<Wing, WingPalette> = {
     ],
   },
   copper: {
-    subtle: [
+    muted: [
       hexToRgb("#D8C0B0"),
       hexToRgb("#B8A0C0"),
       hexToRgb("#E0C8B8"),
       hexToRgb("#C8B0A0"),
     ],
-    activated: [
+    balanced: [
       hexToRgb("#A04820"),
       hexToRgb("#8A6BA0"),
       hexToRgb("#C86030"),
       hexToRgb("#D0A890"),
     ],
-    expressive: [
+    bold: [
       hexToRgb("#C03810"),
       hexToRgb("#7050A8"),
       hexToRgb("#E05020"),
       hexToRgb("#D89878"),
     ],
   },
-  monarch: {
-    subtle: [
+  signal: {
+    muted: [
       hexToRgb("#E8D8A8"),
       hexToRgb("#90A8C0"),
       hexToRgb("#D0C8B0"),
       hexToRgb("#E0D0A0"),
     ],
-    activated: [
+    balanced: [
       hexToRgb("#D4A030"),
       hexToRgb("#4878A0"),
       hexToRgb("#1A2030"),
       hexToRgb("#E8C060"),
     ],
-    expressive: [
+    bold: [
       hexToRgb("#E8A010"),
       hexToRgb("#3060A8"),
       hexToRgb("#101828"),
@@ -137,11 +137,11 @@ const WING_PALETTES: Record<Wing, WingPalette> = {
   },
 };
 
-type StageParams = Omit<ShaderParams, "colors" | "colorCount">;
+type ExpressionParams = Omit<ShaderParams, "colors" | "colorCount">;
 
-const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
+const COLORWAY_EXPRESSION_PARAMS: Record<Colorway, Record<Expression, ExpressionParams>> = {
   default: {
-    subtle: {
+    muted: {
       intensity: 0.5,
       symmetry: 1.0,
       noiseScale: 1.5,
@@ -154,7 +154,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.25,
       foldScale: 0.5,
     },
-    activated: {
+    balanced: {
       intensity: 0.7,
       symmetry: 1.0,
       noiseScale: 2.0,
@@ -167,7 +167,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.4,
       foldScale: 0.6,
     },
-    expressive: {
+    bold: {
       intensity: 1.0,
       symmetry: 0,
       noiseScale: 5,
@@ -182,7 +182,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
     },
   },
   emerald: {
-    subtle: {
+    muted: {
       intensity: 0.45,
       symmetry: 0.95,
       noiseScale: 1.8,
@@ -195,7 +195,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.2,
       foldScale: 0.45,
     },
-    activated: {
+    balanced: {
       intensity: 0.65,
       symmetry: 0.9,
       noiseScale: 2.2,
@@ -208,7 +208,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.35,
       foldScale: 0.55,
     },
-    expressive: {
+    bold: {
       intensity: 0.9,
       symmetry: 0.8,
       noiseScale: 3.5,
@@ -223,7 +223,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
     },
   },
   plumage: {
-    subtle: {
+    muted: {
       intensity: 0.4,
       symmetry: 0.8,
       noiseScale: 2.0,
@@ -236,7 +236,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.3,
       foldScale: 0.55,
     },
-    activated: {
+    balanced: {
       intensity: 0.6,
       symmetry: 0.7,
       noiseScale: 3.0,
@@ -249,7 +249,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.45,
       foldScale: 0.65,
     },
-    expressive: {
+    bold: {
       intensity: 0.85,
       symmetry: 0.5,
       noiseScale: 4.5,
@@ -264,7 +264,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
     },
   },
   copper: {
-    subtle: {
+    muted: {
       intensity: 0.5,
       symmetry: 0.6,
       noiseScale: 1.6,
@@ -277,7 +277,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.3,
       foldScale: 0.5,
     },
-    activated: {
+    balanced: {
       intensity: 0.75,
       symmetry: 0.5,
       noiseScale: 2.5,
@@ -290,7 +290,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.5,
       foldScale: 0.6,
     },
-    expressive: {
+    bold: {
       intensity: 0.95,
       symmetry: 0.3,
       noiseScale: 4.0,
@@ -304,8 +304,8 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       foldScale: 0.7,
     },
   },
-  monarch: {
-    subtle: {
+  signal: {
+    muted: {
       intensity: 0.55,
       symmetry: 0.75,
       noiseScale: 2.0,
@@ -318,7 +318,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.35,
       foldScale: 0.4,
     },
-    activated: {
+    balanced: {
       intensity: 0.85,
       symmetry: 0.6,
       noiseScale: 3.5,
@@ -331,7 +331,7 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
       highlightStrength: 0.55,
       foldScale: 0.5,
     },
-    expressive: {
+    bold: {
       intensity: 1.0,
       symmetry: 0.4,
       noiseScale: 5.5,
@@ -347,18 +347,18 @@ const WING_STAGE_PARAMS: Record<Wing, Record<Stage, StageParams>> = {
   },
 };
 
-export function getPreset(wing: Wing, stage: Stage): ShaderParams {
+export function getPreset(colorway: Colorway, expression: Expression): ShaderParams {
   return {
-    ...WING_STAGE_PARAMS[wing][stage],
+    ...COLORWAY_EXPRESSION_PARAMS[colorway][expression],
     colorCount: 4,
-    colors: WING_PALETTES[wing][stage],
+    colors: COLORWAY_PALETTES[colorway][expression],
   };
 }
 
-export const STAGE_PRESETS: Record<Stage, ShaderParams> = {
-  subtle: getPreset("default", "subtle"),
-  activated: getPreset("default", "activated"),
-  expressive: getPreset("default", "expressive"),
+export const EXPRESSION_PRESETS: Record<Expression, ShaderParams> = {
+  muted: getPreset("default", "muted"),
+  balanced: getPreset("default", "balanced"),
+  bold: getPreset("default", "bold"),
 };
 
 export const PARAM_RANGES: Record<
